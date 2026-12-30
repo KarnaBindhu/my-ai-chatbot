@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "./static/css/main.27af0a20.css",
-    "main.js": "./static/js/main.010058c4.js",
+    "main.css": "/static/css/main.chatbot-mic-states.css",
+    "main.js": "/static/js/main.chatbot-mic-states.js",
     "index.html": "./index.html",
     "main.27af0a20.css.map": "./static/css/main.27af0a20.css.map",
     "main.010058c4.js.map": "./static/js/main.010058c4.js.map"
