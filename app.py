@@ -1209,8 +1209,8 @@ with st.container(border=True):
 
     with mic_col:
         recorded_audio = mic_recorder(
-            start_prompt="🎤",
-            stop_prompt="⏹️",
+            start_prompt="",
+            stop_prompt="",
             just_once=True,
             use_container_width=True,
             format="wav",
