@@ -17,23 +17,42 @@ from streamlit_mic_recorder import mic_recorder
 import streamlit_mic_recorder
 
 
-def install_mic_recorder_icon_css():
-    """Apply microphone icon styling to the recorder component."""
-    package_dir = Path(streamlit_mic_recorder.__file__).parent
 
-    css_dir = (
-        package_dir / "frontend" / "build" / "static" / "css"
+def install_mic_recorder_icon_css():
+    """Install a cache-safe outline microphone icon."""
+    package_dir = Path(streamlit_mic_recorder.__file__).parent
+    build_dir = package_dir / "frontend" / "build"
+    css_dir = build_dir / "static" / "css"
+    html_path = build_dir / "index.html"
+
+    if not html_path.exists():
+        raise FileNotFoundError("Microphone component HTML not found.")
+
+    html = html_path.read_text(encoding="utf-8")
+
+    match = re.search(
+        r"""href=["'](?:\./)?static/css/(main[^"']+\.css)["']""",
+        html
     )
 
-    css_files = list(css_dir.glob("main*.css"))
+    if not match:
+        raise RuntimeError("Could not locate microphone component CSS link.")
 
-    if not css_files:
-        print("Microphone component CSS file not found.")
-        return
+    original_css = css_dir / match.group(1)
+    if not original_css.exists():
+        raise FileNotFoundError("Original microphone CSS not found.")
 
-    icon_css = r"""
-/* AI_CHATBOT_MIC_ICON_PATCH */
+    target_css = css_dir / "main.chatbot-outline-mic.css"
+    css = original_css.read_text(encoding="utf-8")
+
+    marker = "AI_CHATBOT_OUTLINE_MIC_V3"
+
+    if marker not in css:
+        icon_css = r"""
+/* AI_CHATBOT_OUTLINE_MIC_V3 */
+
 .myButton {
+    position: relative !important;
     width: 42px !important;
     min-width: 42px !important;
     height: 42px !important;
@@ -41,51 +60,46 @@ def install_mic_recorder_icon_css():
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    border-radius: 50% !important;
     font-size: 0 !important;
     line-height: 0 !important;
-    border-radius: 50% !important;
     overflow: hidden !important;
 }
 
 .myButton::before {
     content: "";
-    display: block;
-    width: 21px;
-    height: 21px;
-    flex: 0 0 21px;
-    background-image: none !important;
-    background-color: currentColor;
-
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M9 21.5h6'/%3E%3C/svg%3E");
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    -webkit-mask-size: contain;
-
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M9 21.5h6'/%3E%3C/svg%3E");
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
+    display: block !important;
+    width: 22px !important;
+    height: 22px !important;
+    flex: 0 0 22px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23202123' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M9 21.5h6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
 }
 """
+        css += "\n" + icon_css
 
-    for css_file in css_files:
-        try:
-            current_css = css_file.read_text(encoding="utf-8")
+    target_css.write_text(css, encoding="utf-8")
 
-            if "AI_CHATBOT_MIC_ICON_PATCH" in current_css:
-                continue
+    new_html = re.sub(
+        r"""href=["'](?:\./)?static/css/main[^"']+\.css["']""",
+        f'href="./static/css/{target_css.name}"',
+        html,
+        count=1
+    )
 
-            css_file.write_text(
-                current_css + "\n" + icon_css,
-                encoding="utf-8"
-            )
+    if new_html == html and target_css.name not in html:
+        raise RuntimeError("Could not update microphone stylesheet reference.")
 
-            print("Microphone icon styling installed.")
-        except OSError as error:
-            print("Could not update microphone styling:", error)
+    html_path.write_text(new_html, encoding="utf-8")
+
+    print("SUCCESS: New microphone stylesheet installed.")
+    print("Stylesheet:", target_css.name)
 
 
 install_mic_recorder_icon_css()
+
 
 
 # =====================================
