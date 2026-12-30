@@ -14,6 +14,80 @@ from google import genai
 from google.genai import types
 from streamlit_mic_recorder import mic_recorder
 
+import streamlit_mic_recorder
+
+
+def install_mic_recorder_icon_css():
+    """Apply microphone icon styling to the recorder component."""
+    package_dir = Path(streamlit_mic_recorder.__file__).parent
+
+    css_dir = (
+        package_dir / "frontend" / "build" / "static" / "css"
+    )
+
+    css_files = list(css_dir.glob("main*.css"))
+
+    if not css_files:
+        print("Microphone component CSS file not found.")
+        return
+
+    icon_css = r"""
+/* AI_CHATBOT_MIC_ICON_PATCH */
+.myButton {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
+
+.myButton::before {
+    content: "";
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    background-image: none !important;
+    background-color: currentColor;
+
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M9 21.5h6'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5v3M9 21.5h6'/%3E%3C/svg%3E");
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+}
+"""
+
+    for css_file in css_files:
+        try:
+            current_css = css_file.read_text(encoding="utf-8")
+
+            if "AI_CHATBOT_MIC_ICON_PATCH" in current_css:
+                continue
+
+            css_file.write_text(
+                current_css + "\n" + icon_css,
+                encoding="utf-8"
+            )
+
+            print("Microphone icon styling installed.")
+        except OSError as error:
+            print("Could not update microphone styling:", error)
+
+
+install_mic_recorder_icon_css()
+
+
 # =====================================
 # 1. CONFIGURATION
 # =====================================
