@@ -1,0 +1,30 @@
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# API keys and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Private user data
+chat_history.db
+chat_history.db-*
+uploads/
+
+# Temporary backups
+*.bak
+app_backup*.py
+
+# OS files
+.DS_Store
+
+# Development helper files
+.agents/
+center_plus.py
+fix_mic_icon.py
+move_upload_button.py
+style_plus_upload.py
+update_composer.py
